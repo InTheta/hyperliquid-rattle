@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 680" width="1040" height="680" role="img">
-<title>Median replay time</title><desc>Each row shows first and repeat medians across twelve trials. Lower is better.</desc>
+<title>Median replay time · original comparison</title><desc>Each row shows first and repeat medians across twelve trials. Lower is better.</desc>
 <rect width="1040" height="680" rx="16" fill="#0e1929"/>
 <g font-family="DejaVu Sans,Arial,sans-serif" fill="#f1f6fc">
-<text x="34" y="43" font-size="26" fill="#f1f6fc" text-anchor="start" font-weight="700">Median replay time</text>
+<text x="34" y="43" font-size="26" fill="#f1f6fc" text-anchor="start" font-weight="700">Median replay time · original comparison</text>
 <text x="34" y="74" font-size="16" fill="#b5c6da" text-anchor="start" font-weight="400">BTC   /   313 blocks   /   12 trials per series   /   Lower is better</text>
 <rect x="748" y="32" width="15" height="15" rx="3" fill="#91a9c8"/>
 <text x="771" y="46" font-size="16" fill="#91a9c8" text-anchor="start" font-weight="400">First</text>

@@ -56,3 +56,15 @@ versions, seed, digests and load. Repeat on an idle machine. These are batch
 replay times. They cannot establish individual update latency, live feed
 capacity or the cost of proving a program. Because both builds share the
 algorithm, use `./demo.sh` for independent correctness checks.
+
+## Compare checked optimization levels
+
+```sh
+HL_O3=1 ./demo.sh
+python3 benchmarks/run.py --book "$RATTLE_ROOT/rattle/bazel-bin/hl_replay/hl_replay.o3"
+```
+
+The runner names the lower median for each mode. It divides the time saved
+by the slower median to report a percentage. The small-gap reminder below
+5% is a prompt to repeat, not a significance test. A proof can establish
+properties of an implementation without making that implementation faster.

@@ -99,3 +99,19 @@ You can now [run the demo](../README.md#2-generate-the-three-states-and-start-th
 | `BOOK` unset in a standalone test | Export it in the calling shell. Variables set inside `demo.sh` do not persist after it exits. |
 
 Keep caches private and use trusted sources. See [SECURITY.md](../SECURITY.md).
+
+## Optimized checked build
+
+To use Rattle's O3 backend and keep the proof checks, run the following from
+the project root. The optimized target disables compiler fallback.
+
+```bash
+HL_O3=1 ./demo.sh
+export BOOK="$RATTLE_ROOT/rattle/bazel-bin/hl_replay/hl_replay.o3"
+python3 benchmarks/run.py --book "$BOOK"
+```
+
+The default and O3 executables have different names. Both must pass the same
+tests and match their respective verdicts. This flag changes the optimization
+level. It does not add any new functional contracts. Use the default for routine
+development and compare both for performance work.

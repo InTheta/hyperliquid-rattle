@@ -15,9 +15,15 @@ for dir in proofs specs; do cp "$src/$dir/Lib.antt" "hl_replay/$dir/Lib.antt"; d
 cat > hl_replay/BUILD.bazel <<'EOF'
 load("//bazel:rules.bzl", "rattle_binary")
 rattle_binary(name = "hl_replay", deps = ["//library/std"])
+rattle_binary(name = "hl_replay.o3", deps = ["//library/std"], o3 = True, fallback = False)
 EOF
-bazel --batch --output_user_root="${HL_BAZEL_ROOT:-$HOME/bazel}" build --jobs=8 --local_resources=memory=32000 --noshow_progress //hl_replay:hl_replay
-b=bazel-bin/hl_replay/hl_replay
+case "${HL_O3:-0}" in
+    0) target=hl_replay ;;
+    1) target=hl_replay.o3 ;;
+    *) echo "HL_O3 must be 0 or 1" >&2; exit 2 ;;
+esac
+bazel --batch --output_user_root="${HL_BAZEL_ROOT:-$HOME/bazel}" build --jobs=8 --local_resources=memory=32000 --noshow_progress "//hl_replay:$target"
+b="bazel-bin/hl_replay/$target"
 test -s "$b.theorem"
 cmp "$b" "$b.verdict"
 sha256sum "$b" "$b.theorem"

@@ -15,13 +15,13 @@ LABELS = {
 COLORS = ("#91a9c8", "#5ee1bc")
 
 
-def load(file):
+def load(file, labels):
     with (ROOT.parent / "data" / file).open(newline="") as f:
         data = list(csv.DictReader(f))
     keys = {
         (mode, variant, i)
         for mode in ("full", "endpoints")
-        for variant in LABELS
+        for variant in labels
         for i in range(1, 13)
     }
     if len(data) != len(keys) or keys != {
@@ -31,8 +31,19 @@ def load(file):
     return data
 
 
-def chart(name, title, panels, unit, metric):
-    samples = [load(f) for f in ("verdict.csv", "verdict-repeat.csv")]
+def chart(name, title, panels, unit, metric, optimized=False):
+    labels = LABELS
+    files = ("verdict.csv", "verdict-repeat.csv")
+    if optimized:
+        labels = {
+            "reference": "Rust reference",
+            "verdict": "Rattle · default",
+            "checked_o3": "Rattle · checked O3",
+            "control": "Rust · same design",
+        }
+        files = ("checked-o3.csv", "checked-o3-repeat.csv")
+    samples = [load(f, labels) for f in files]
+    visible = list(labels.items())[1:] if optimized else list(labels.items())
     lines = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 680" width="1040" height="680" role="img">',
         f"<title>{title}</title><desc>Each row shows first and repeat medians across twelve trials. Lower is better.</desc>",
@@ -68,8 +79,8 @@ def chart(name, title, panels, unit, metric):
             lines.append(f'<path stroke="#31445e" d="M{x} {top + 18}v184"/>')
             label(x, top + 225, f"{limit * tick / 4:g}", 14, "#b5c6da", "middle")
         label(793, top + 225, unit, 14, "#b5c6da")
-        for j, (variant, text) in enumerate(LABELS.items()):
-            y = top + 40 + 46 * j
+        for j, (variant, text) in enumerate(visible):
+            y = top + (50 + 60 * j if optimized else 40 + 46 * j)
             label(34, y + 6, text, 17)
             for k, data in enumerate(samples):
                 v = median(
@@ -99,7 +110,7 @@ def chart(name, title, panels, unit, metric):
 if __name__ == "__main__":
     chart(
         "replay",
-        "Median replay time",
+        "Median replay time · original comparison",
         [
             ("full", "All 314 snapshots", 4000),
             ("endpoints", "Opening and closing snapshots only", 120),
@@ -116,4 +127,15 @@ if __name__ == "__main__":
         ],
         "MiB",
         "peak_KiB",
+    )
+    chart(
+        "same-design",
+        "Same order book design · median replay time",
+        [
+            ("full", "All 314 snapshots", 1000),
+            ("endpoints", "Opening and closing snapshots only", 32),
+        ],
+        "ms",
+        "ms",
+        optimized=True,
     )

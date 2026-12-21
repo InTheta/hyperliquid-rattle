@@ -141,6 +141,13 @@ def benchmark(folder, binaries, mode, data, states, runs):
                 f"{name}: median {statistics.median(samples):.3f} ms, min {min(samples):.3f}, max {max(samples):.3f}"
             )
 
+        medians = {name: statistics.median(samples) for name, samples in times.items()}
+        fastest, other = sorted(medians, key=medians.get)
+        gap = 100 * (1 - medians[fastest] / medians[other])
+        print(f"{mode} lower median: {fastest} used {gap:.1f}% less time than {other}")
+        if gap < 5:
+            print("Small gap. Repeat before drawing a conclusion.")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

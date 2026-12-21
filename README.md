@@ -77,19 +77,35 @@ Read [verification scope](VERIFICATION.md) for the negative control and remainin
 
 ## Performance
 
-[![Replay times for the checked executable and comparison builds](docs/charts/replay.svg)](docs/BENCHMARKS.md)
+**Rust won full snapshot generation. Checked Rattle O3 won the lighter replay.**
+Both outcomes repeated on the same BTC recording. The comparison uses the
+same revised queue design, so differences from the older Rust server adapter
+do not determine the winner.
 
-The snapshot workload writes the full book at every checkpoint. The endpoint workload emits only the opening and closing books. Both include startup and serialization. See [benchmark methods and results](docs/BENCHMARKS.md) before drawing conclusions about the algorithm or compiler.
+| Priority | Measured choice | Evidence |
+|---|---|---|
+| Emit every full L4 and L2 state | Rust, revised design | 44–46% less elapsed time than checked Rattle O3. Lower time in 23 of 24 paired rounds. |
+| Apply all changes and emit only two states | Checked Rattle O3 | 10–12% less elapsed time than same-design Rust. Lower time in 22 of 24 paired rounds. |
+| Minimize process memory on this sample | Both checked Rattle builds | 9 MiB median full-run peak RSS versus 10.125 MiB for same-design Rust. |
+| Require a checked fill-size contract | Either checked Rattle build | Both use the same proof. O3 reduced elapsed time in both modes. |
+| Predict live trading latency | No winner established | Neither batch benchmark measures tail latency, recovery or network overhead. |
 
-### Run a comparison locally
+[![Median time for the same queue design compiled in three ways](docs/charts/same-design.svg)](docs/BENCHMARKS.md)
 
-With the checked build in place, activate the Python environment and install a Rust compiler with edition 2021 support. Run the [synthetic benchmark](benchmarks/README.md) from this project’s root.
+The two-snapshot test includes startup and seeding. The full-output test
+adds repeated aggregation, serialization and writes. The ranking changes
+when output volume changes. A proof of fill size gives no guarantee about
+execution speed.
+
+See the [timings, memory charts and raw data](docs/BENCHMARKS.md).
+Run the [synthetic comparison](benchmarks/README.md) once you have built the project.
 
 ```bash
-python3 benchmarks/run.py
+HL_O3=1 ./demo.sh
+python3 benchmarks/run.py --book "$RATTLE_ROOT/rattle/bazel-bin/hl_replay/hl_replay.o3"
 ```
 
-This compares two builds of the same algorithm using generated input. The historical chart also includes a separate Rust implementation and uses private recordings.
+This compares two builds of the same algorithm using generated input. The historical tables also include an external Rust reference and use private recordings.
 
 ## Get involved
 

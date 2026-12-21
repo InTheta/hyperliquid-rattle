@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 680" width="1040" height="680" role="img">
+<title>Median peak resident memory</title><desc>Each row shows first and repeat medians across twelve trials. Lower is better.</desc>
+<rect width="1040" height="680" rx="16" fill="#0e1929"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" fill="#f1f6fc">
+<text x="34" y="43" font-size="26" fill="#f1f6fc" text-anchor="start" font-weight="700">Median peak resident memory</text>
+<text x="34" y="74" font-size="16" fill="#b5c6da" text-anchor="start" font-weight="400">BTC   /   313 blocks   /   12 trials per series   /   Lower is better</text>
+<rect x="748" y="32" width="15" height="15" rx="3" fill="#91a9c8"/>
+<text x="771" y="46" font-size="16" fill="#91a9c8" text-anchor="start" font-weight="400">First</text>
+<rect x="875" y="32" width="15" height="15" rx="3" fill="#5ee1bc"/>
+<text x="898" y="46" font-size="16" fill="#5ee1bc" text-anchor="start" font-weight="400">Repeat</text>
+<text x="34" y="113" font-size="19" fill="#f1f6fc" text-anchor="start" font-weight="700">All 314 snapshots</text>
+<text x="885" y="113" font-size="15" fill="#91a9c8" text-anchor="end" font-weight="400">First</text>
+<text x="1003" y="113" font-size="15" fill="#5ee1bc" text-anchor="end" font-weight="400">Repeat</text>
+<path stroke="#31445e" d="M265 131v184"/>
+<text x="265" y="338" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">0</text>
+<path stroke="#31445e" d="M387 131v184"/>
+<text x="387" y="338" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">9</text>
+<path stroke="#31445e" d="M509 131v184"/>
+<text x="509" y="338" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">18</text>
+<path stroke="#31445e" d="M631 131v184"/>
+<text x="631" y="338" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">27</text>
+<path stroke="#31445e" d="M753 131v184"/>
+<text x="753" y="338" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">36</text>
+<text x="793" y="338" font-size="14" fill="#b5c6da" text-anchor="start" font-weight="400">MiB</text>
+<text x="34" y="159" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rust reference</text>
+<rect x="265" y="140" width="448.02" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="159" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">33.05</text>
+<rect x="265" y="155" width="450.72" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="159" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">33.25</text>
+<text x="34" y="205" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rattle · checked</text>
+<rect x="265" y="186" width="122.00" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="205" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">9.00</text>
+<rect x="265" y="201" width="122.00" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="205" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">9.00</text>
+<text x="34" y="251" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rattle · O3 unproved</text>
+<rect x="265" y="232" width="122.00" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="251" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">9.00</text>
+<rect x="265" y="247" width="122.00" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="251" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">9.00</text>
+<text x="34" y="297" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rust · same design</text>
+<rect x="265" y="278" width="137.25" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="297" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">10.12</text>
+<rect x="265" y="293" width="137.25" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="297" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">10.12</text>
+<text x="34" y="389" font-size="19" fill="#f1f6fc" text-anchor="start" font-weight="700">Opening and closing snapshots only</text>
+<text x="885" y="389" font-size="15" fill="#91a9c8" text-anchor="end" font-weight="400">First</text>
+<text x="1003" y="389" font-size="15" fill="#5ee1bc" text-anchor="end" font-weight="400">Repeat</text>
+<path stroke="#31445e" d="M265 407v184"/>
+<text x="265" y="614" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">0</text>
+<path stroke="#31445e" d="M387 407v184"/>
+<text x="387" y="614" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">9</text>
+<path stroke="#31445e" d="M509 407v184"/>
+<text x="509" y="614" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">18</text>
+<path stroke="#31445e" d="M631 407v184"/>
+<text x="631" y="614" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">27</text>
+<path stroke="#31445e" d="M753 407v184"/>
+<text x="753" y="614" font-size="14" fill="#b5c6da" text-anchor="middle" font-weight="400">36</text>
+<text x="793" y="614" font-size="14" fill="#b5c6da" text-anchor="start" font-weight="400">MiB</text>
+<text x="34" y="435" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rust reference</text>
+<rect x="265" y="416" width="432.56" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="435" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">31.91</text>
+<rect x="265" y="431" width="432.56" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="435" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">31.91</text>
+<text x="34" y="481" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rattle · checked</text>
+<rect x="265" y="462" width="122.00" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="481" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">9.00</text>
+<rect x="265" y="477" width="122.00" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="481" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">9.00</text>
+<text x="34" y="527" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rattle · O3 unproved</text>
+<rect x="265" y="508" width="122.00" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="527" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">9.00</text>
+<rect x="265" y="523" width="122.00" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="527" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">9.00</text>
+<text x="34" y="573" font-size="17" fill="#f1f6fc" text-anchor="start" font-weight="400">Rust · same design</text>
+<rect x="265" y="554" width="137.25" height="11" rx="2" fill="#91a9c8"/>
+<text x="885" y="573" font-size="16" fill="#91a9c8" text-anchor="end" font-weight="400">10.12</text>
+<rect x="265" y="569" width="137.25" height="11" rx="2" fill="#5ee1bc"/>
+<text x="1003" y="573" font-size="16" fill="#5ee1bc" text-anchor="end" font-weight="400">10.12</text>
+<text x="34" y="655" font-size="15" fill="#91a9c8" text-anchor="start" font-weight="400">Shared Xeon Gold 6136   /   Replay includes startup, seeding and output</text>
+</g>
+</svg>

@@ -8,4 +8,4 @@ export BOOK="${RATTLE_ROOT:?}/rattle/bazel-bin/hl_replay/hl_replay"
 python3 cases.py "$BOOK"
 python3 model.py "$BOOK"
 python3 invariants.py
-python3 -m unittest -v test_views
+python3 -m unittest -v test_views test_historical

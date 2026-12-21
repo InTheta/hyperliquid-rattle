@@ -2,8 +2,10 @@
 
 import gzip
 import json
+import os
 import struct
 import sys
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -14,6 +16,26 @@ from normalize import fixed, load, rows
 
 
 def encode(start, paths, out):
+    """Publish only after the complete input and summary are valid."""
+    summary = out.with_suffix(".json")
+    if summary == out:
+        raise ValueError("use an extensionless binary path, e.g. input")
+    for dest in (out, summary):
+        if dest.exists():
+            raise FileExistsError(dest)
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        candidate = Path(tmp) / "input"
+        _encode(start, paths, candidate)
+        os.link(candidate.with_suffix(".json"), summary)
+        try:
+            os.link(candidate, out)
+        except OSError:
+            if summary.samefile(candidate.with_suffix(".json")):
+                summary.unlink()
+            raise
+
+
+def _encode(start, paths, out):
     a = load(start)
     h = a["height"]
     coin = a["coin"]

@@ -12,3 +12,7 @@ input
 output
 events
 .env
+.ruff_cache/
+.pytest_cache/
+*.input
+*.part

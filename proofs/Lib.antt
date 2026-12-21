@@ -1,0 +1,11 @@
+-- Modified example from Anthropic Rattle, Copyright 2026 Anthropic PBC. Apache-2.0.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.hl_replay.crate.needs as needs
+from std.Logic use inl, inr
+
+pub fill_size {𝓁} : needs.fill_size-needs {𝓁}
+fill_size = record {
+  returns = λ known. elim known.if-maker-taker.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ]
+}

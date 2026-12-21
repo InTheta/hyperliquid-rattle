@@ -1,0 +1,12 @@
+hyperliquid-rattle
+Copyright 2026 InTheta contributors
+
+The AnTT specification and proof of fill_size adapt the maximum example
+in rattle/tests/programs/separate/a of the Rattle project to a minimum
+operation on unsigned 64-bit quantities.
+
+Rattle
+Copyright 2026 Anthropic PBC
+This product includes software developed at Anthropic PBC.
+
+The external compiler and its dependencies are not distributed here.

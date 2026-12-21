@@ -1,0 +1,7 @@
+-- Modified example from Anthropic Rattle, Copyright 2026 Anthropic PBC. Apache-2.0.
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub fill : ℕ → ℕ → ℕ
+fill maker taker = cond (ltb maker taker) maker taker

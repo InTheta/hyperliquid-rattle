@@ -1,0 +1,178 @@
+#![dialect(Rust)]
+// Single-market replay. Prices and sizes are unsigned atoms (10^-8).
+use std::collections::HashSet;
+use std::io::{Read, Write};
+
+struct Order {
+    id: u64,
+    px: u64,
+    qty: u64,
+}
+
+fn ahead(side: usize, a: u64, b: u64) -> bool {
+    if side == 0 {
+        a > b
+    } else {
+        a < b
+    }
+}
+
+// Worst price first, newest first at equal price. The best maker lives at
+// the tail so frequent near-touch edits move only a short suffix.
+fn first_at_price(q: &[Order], side: usize, px: u64) -> usize {
+    let mut lo = 0;
+    let mut hi = q.len();
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if ahead(side, px, q[mid].px) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
+}
+
+fn locate(q: &[Order], side: usize, id: u64, px: u64) -> usize {
+    let mut i = first_at_price(q, side, px);
+    while i < q.len() && q[i].px == px && q[i].id != id {
+        i += 1;
+    }
+    assert!(i < q.len() && q[i].px == px && q[i].id == id);
+    i
+}
+
+#[total]
+fn fill_size(maker: u64, taker: u64) -> u64
+    ensures { result ≡ specs.fill maker taker }
+{
+    if maker < taker { maker } else { taker }
+}
+
+fn add(
+    book: &mut [Vec<Order>; 2],
+    active: &mut HashSet<u64>,
+    side: usize,
+    mut o: Order,
+    anchor: u64,
+) {
+    assert!(o.qty > 0 && o.id != 0 && !active.contains(&o.id));
+    let pos = if anchor != 0 {
+        locate(&book[side], side, anchor, o.px) + 1
+    } else {
+        first_at_price(&book[side], side, o.px)
+    };
+    let makers = &mut book[1 - side];
+    while !makers.is_empty() {
+        let best = makers.len() - 1;
+        if ahead(side, makers[best].px, o.px) {
+            break;
+        }
+        let trade = fill_size(makers[best].qty, o.qty);
+        if makers[best].qty > trade {
+            makers[best].qty -= trade;
+            return;
+        }
+        let filled = makers.pop().unwrap();
+        assert!(active.remove(&filled.id));
+        o.qty -= trade;
+        if o.qty == 0 {
+            return;
+        }
+    }
+    assert!(active.insert(o.id));
+    book[side].insert(pos, o);
+}
+
+fn record(buf: &mut Vec<u8>, a: u64, b: u64, c: u64, d: u64) {
+    for x in [a, b, c, d] {
+        buf.extend_from_slice(&x.to_le_bytes());
+    }
+}
+
+fn snapshot(h: u64, side: u64, q: &[Order]) {
+    let mut levels = Vec::new();
+    let mut i = q.len();
+    while i > 0 {
+        let start = i;
+        let px = q[i - 1].px;
+        let mut qty = 0u64;
+        while i > 0 && q[i - 1].px == px {
+            i -= 1;
+            qty = qty.checked_add(q[i].qty).unwrap();
+        }
+        record(&mut levels, side, px, qty, (start - i) as u64);
+    }
+    let mut rows = Vec::new();
+    record(
+        &mut rows,
+        h,
+        side,
+        q.len() as u64,
+        (levels.len() / 32) as u64,
+    );
+    for o in q.iter().rev() {
+        record(&mut rows, side, o.id, o.px, o.qty);
+    }
+    let mut output = std::io::stdout();
+    output.write_all(&rows).unwrap();
+    output.write_all(&levels).unwrap();
+}
+
+fn main() {
+    let mut data = Vec::new();
+    std::io::stdin().read_to_end(&mut data).unwrap();
+    assert!(!data.is_empty() && data.len() % 48 == 0);
+    let mut book: [Vec<Order>; 2] = [Vec::new(), Vec::new()];
+    let mut active = HashSet::new();
+    let mut last = 0u64;
+    let mut complete = false;
+    for row in data.chunks_exact(48) {
+        let mut words = [0u64; 6];
+        for i in 0..6 {
+            let mut bytes = [0u8; 8];
+            bytes.copy_from_slice(&row[i * 8..i * 8 + 8]);
+            words[i] = u64::from_le_bytes(bytes);
+        }
+        let [op, s, id, px, qty, aux] = words;
+        let side = s as usize;
+        assert!(side < 2);
+        complete = op == 4;
+        if op == 4 {
+            assert!(id > 0 && (last == 0 || id == last.checked_add(1).unwrap()));
+            if last == 0 {
+                book[0].reverse();
+                book[1].reverse();
+                if !book[0].is_empty() && !book[1].is_empty() {
+                    assert!(book[0].last().unwrap().px < book[1].last().unwrap().px);
+                }
+            }
+            last = id;
+            snapshot(id, 0, &book[0]);
+            snapshot(id, 1, &book[1]);
+        } else if op == 0 {
+            assert!(last == 0 && id > 0 && qty > 0 && active.insert(id));
+            let q = &mut book[side];
+            assert!(q.is_empty() || !ahead(side, px, q[q.len() - 1].px));
+            q.push(Order { id, px, qty });
+        } else {
+            assert!(last > 0);
+            if op == 1 {
+                add(&mut book, &mut active, side, Order { id, px, qty }, aux);
+            } else {
+                let q = &mut book[side];
+                let pos = locate(q, side, id, px);
+                if op == 2 {
+                    assert!(q[pos].qty == aux);
+                    q[pos].qty = qty;
+                } else {
+                    assert!(op == 3);
+                    assert!(active.remove(&id));
+                    q.remove(pos);
+                }
+            }
+        }
+    }
+    assert!(complete);
+    std::io::stdout().flush().unwrap();
+}

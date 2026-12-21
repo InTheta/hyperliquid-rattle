@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+*.pyc
+*.bin
+*.json
+*.jsonl
+*.gz
+*.zip
+demo-data/
+captures/
+input
+output
+events
+.env

@@ -57,3 +57,21 @@ the Rust implementation at 100 levels per side. The reference system and
 private node recordings are excluded. The public tests reproduce synthetic
 checks only. These results provide evidence for the specific samples and
 cannot establish exchange-wide correctness.
+
+## Reproduce the rejected fill rule
+
+After [building the project](docs/BUILD.md), run this command in the project root.
+Use the dedicated compiler checkout and avoid concurrent builds against it.
+
+```bash
+./proof-negative.sh
+```
+
+The script first checks the original source. It copies the program to a temporary
+directory and changes the helper to return the larger quantity while keeping the
+original contract. For example, a maker offering two units cannot fill a request
+for five in full. The proof must reject that implementation. The script checks
+for the specific failed postcondition, prints the counterexample and rebuilds the
+correct source. A network or compiler setup error does not count as a successful
+test. The project source stays unchanged. If you interrupt the process, rerun
+`./verify-rattle.sh` to refresh the generated compiler package.

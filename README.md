@@ -73,31 +73,27 @@ Stop the server with Ctrl+C. The [replay guide](docs/REPLAY.md) shows how to ins
 - **Z3** checks properties of a separate transition model. The Python service and complete order handling semantics remain outside the functional proof.
 - **Differential replay** compared 141,337 consecutive BTC block transitions against a Rust reference. The private recording and reference are excluded from this repository. The public tests compare against a synthetic FIFO model.
 
-Read [verification scope](VERIFICATION.md) for the negative control and remaining proof gaps.
+[Try the failing proof](VERIFICATION.md#reproduce-the-rejected-fill-rule) or read [verification scope](VERIFICATION.md) for the negative control and remaining proof gaps.
 
 ## Performance
 
-**Rust won full snapshot generation. Checked Rattle O3 won the lighter replay.**
-Both outcomes repeated on the same BTC recording. The comparison uses the
-same revised queue design, so differences from the older Rust server adapter
-do not determine the winner.
+**Reusing one output buffer cut checked Rattle’s full snapshot time by 59–63%.**
+The matching rules and wire format stayed the same. Each pass through a price
+level now writes its orders and adds their sizes together. Only the populated
+part of the buffer goes to stdout.
 
-| Priority | Measured choice | Evidence |
-|---|---|---|
-| Emit every full L4 and L2 state | Rust, revised design | 44–46% less elapsed time than checked Rattle O3. Lower time in 23 of 24 paired rounds. |
-| Apply all changes and emit only two states | Checked Rattle O3 | 10–12% less elapsed time than same-design Rust. Lower time in 22 of 24 paired rounds. |
-| Minimize process memory on this sample | Both checked Rattle builds | 9 MiB median full-run peak RSS versus 10.125 MiB for same-design Rust. |
-| Require a checked fill-size contract | Either checked Rattle build | Both use the same proof. O3 reduced elapsed time in both modes. |
-| Predict live trading latency | No winner established | Neither batch benchmark measures tail latency, recovery or network overhead. |
+[![Median full snapshot times in three paired comparisons](docs/charts/snapshot.svg)](docs/BENCHMARKS.md)
 
-[![Median time for the same queue design compiled in three ways](docs/charts/same-design.svg)](docs/BENCHMARKS.md)
+| If you care most about… | What the measurements support |
+|---|---|
+| Full snapshots after every block | Rust compiling the new algorithm had the lowest median in all three series. In the follow-up it took 104 ms versus 125 ms for checked Rattle O3. |
+| Processing changes with little output | Checked Rattle O3 had a lower median than same-design Rust in all three series. The effect of buffer reuse alone varied across runs. |
+| Memory | Reuse raised Rattle’s median peak RSS from 9 to 9.375 MiB. Same-design Rust used 10.875 MiB in these runs. |
+| A checked fill rule | The Rattle build verifies that the fill size equals the smaller available quantity. This contract makes no timing guarantee. |
 
-The two-snapshot test includes startup and seeding. The full-output test
-adds repeated aggregation, serialization and writes. The ranking changes
-when output volume changes. A proof of fill size gives no guarantee about
-execution speed.
+These are batch replays on a shared host. For live trading latency or capacity,
+the results are inconclusive. See [methods, timings and raw data](docs/BENCHMARKS.md).
 
-See the [timings, memory charts and raw data](docs/BENCHMARKS.md).
 Run the [synthetic comparison](benchmarks/README.md) once you have built the project.
 
 ```bash

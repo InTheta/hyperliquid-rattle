@@ -68,7 +68,7 @@ Bazel builds `//hl_replay:hl_replay`. The script requires a nonempty theorem fil
 
 | Test | Expected result |
 |---|---|
-| `cases.py` | 5 positive and 13 rejection cases |
+| `cases.py` | 6 positive and 13 rejection cases |
 | `model.py` | 10 seeds and 1,000 matching states |
 | `invariants.py` | 14 proved obligations for the mathematical model |
 | `test_views.py` and `test_historical.py` | 14 tests pass, ending in `OK`. |

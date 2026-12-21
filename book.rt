@@ -84,14 +84,22 @@ fn add(
     book[side].insert(pos, o);
 }
 
-fn record(buf: &mut Vec<u8>, a: u64, b: u64, c: u64, d: u64) {
-    for x in [a, b, c, d] {
-        buf.extend_from_slice(&x.to_le_bytes());
-    }
+// Store one complete wire row at a time. Nested byte arrays have no padding.
+type Row = [[u8; 8]; 4];
+
+#[inline]
+fn record(a: u64, b: u64, c: u64, d: u64) -> Row {
+    [a.to_le_bytes(), b.to_le_bytes(), c.to_le_bytes(), d.to_le_bytes()]
 }
 
-fn snapshot(h: u64, side: u64, q: &[Order]) {
-    let mut levels = Vec::new();
+fn snapshot(h: u64, side: u64, q: &[Order], rows: &mut Vec<Row>) {
+    // At most one level per order. Only the initialized prefix is sent.
+    let capacity = 1 + 2 * q.len();
+    if rows.len() < capacity {
+        rows.resize(capacity, [[0; 8]; 4]);
+    }
+    let first_level = 1 + q.len();
+    let mut end = first_level;
     let mut i = q.len();
     while i > 0 {
         let start = i;
@@ -99,24 +107,15 @@ fn snapshot(h: u64, side: u64, q: &[Order]) {
         let mut qty = 0u64;
         while i > 0 && q[i - 1].px == px {
             i -= 1;
-            qty = qty.checked_add(q[i].qty).unwrap();
+            let o = &q[i];
+            rows[q.len() - i] = record(side, o.id, px, o.qty);
+            qty = qty.checked_add(o.qty).unwrap();
         }
-        record(&mut levels, side, px, qty, (start - i) as u64);
+        rows[end] = record(side, px, qty, (start - i) as u64);
+        end += 1;
     }
-    let mut rows = Vec::new();
-    record(
-        &mut rows,
-        h,
-        side,
-        q.len() as u64,
-        (levels.len() / 32) as u64,
-    );
-    for o in q.iter().rev() {
-        record(&mut rows, side, o.id, o.px, o.qty);
-    }
-    let mut output = std::io::stdout();
-    output.write_all(&rows).unwrap();
-    output.write_all(&levels).unwrap();
+    rows[0] = record(h, side, q.len() as u64, (end - first_level) as u64);
+    std::io::stdout().write_all(rows[..end].as_flattened().as_flattened()).unwrap();
 }
 
 fn main() {
@@ -125,6 +124,7 @@ fn main() {
     assert!(!data.is_empty() && data.len() % 48 == 0);
     let mut book: [Vec<Order>; 2] = [Vec::new(), Vec::new()];
     let mut active = HashSet::new();
+    let mut rows = Vec::new();
     let mut last = 0u64;
     let mut complete = false;
     for row in data.chunks_exact(48) {
@@ -148,8 +148,8 @@ fn main() {
                 }
             }
             last = id;
-            snapshot(id, 0, &book[0]);
-            snapshot(id, 1, &book[1]);
+            snapshot(id, 0, &book[0], &mut rows);
+            snapshot(id, 1, &book[1], &mut rows);
         } else if op == 0 {
             assert!(last == 0 && id > 0 && qty > 0 && active.insert(id));
             let q = &mut book[side];

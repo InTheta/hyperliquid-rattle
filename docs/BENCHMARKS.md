@@ -5,7 +5,69 @@ The historical comparison below uses private BTC recordings and an external Rust
 reference. You can regenerate its charts from the included measurements. Repeating
 the exact workload requires access to those original inputs.
 
-## Checked builds on the same design
+**Reusing one output buffer cut checked Rattle’s full snapshot time by 59–63%.**
+The matching rules and wire format stayed the same. Each pass through a price
+level now writes its orders and adds their sizes together. Only the populated
+part of the buffer goes to stdout.
+
+[![Median full snapshot times in three paired comparisons](charts/snapshot.svg)](#snapshot-serialization-experiment)
+
+| If you care most about… | What the measurements support |
+|---|---|
+| Full snapshots after every block | Rust compiling the new algorithm had the lowest median in all three series. In the follow-up it took 104 ms versus 125 ms for checked Rattle O3. |
+| Processing changes with little output | Checked Rattle O3 had a lower median than same-design Rust in all three series. The effect of buffer reuse alone varied across runs. |
+| Memory | Reuse raised Rattle’s median peak RSS from 9 to 9.375 MiB. Same-design Rust used 10.875 MiB in these runs. |
+| A checked fill rule | The Rattle build verifies that the fill size equals the smaller available quantity. This contract makes no timing guarantee. |
+
+These are batch replays on a shared host. For live trading latency or capacity,
+the results are inconclusive. See [methods, timings and raw data](#snapshot-serialization-experiment).
+
+## Snapshot serialization experiment
+
+All Rattle builds in this section used checked O3 with fallback disabled.
+The baseline is commit `b36e4f1`. The prior code allocated separate vectors
+for orders and levels and appended four byte slices per row. The new code
+reserves a reusable array of 32-byte rows, scans each side once and writes
+one contiguous span. The same source, minus the Rattle annotations, was
+also compiled with rustc 1.91.0 with optimization and checked overflow.
+
+[Series A](data/snapshot-a.csv) and [series B](data/snapshot-b.csv) each
+rotated four processes over 12 rounds on logical CPU 21. Each program
+reproduced the existing Rust reference output digest before timing.
+The machine was shared. In particular, the endpoint runs had scheduling
+outliers up to 790 ms. We kept every observation. Full-output median CPU
+time fell by 62–64% in the two series. Peak memory includes the process and
+the buffer's retained high-water capacity.
+
+The [follow-up](data/snapshot-followup.csv) used the same candidate binaries
+on logical CPU 17. We timed direct process launches without the external time
+and timeout wrappers. One warm-up preceded 60 endpoint and 15 full rounds,
+rotating the two checked Rattle builds and current Rust control. Peak RSS
+was not collected for this series. Compare within a column, since the host
+load and timing wrapper changed.
+
+| Median wall time in ms | A | B | Follow-up |
+|---|---:|---:|---:|
+| Full · Rattle before | 468.36 | 380.19 | 336.27 |
+| Full · Rattle now | 177.39 | 154.42 | 125.44 |
+| Full · Rust now | **169.67** | **123.77** | **104.01** |
+| Endpoints · Rattle before | **20.16** | 31.79 | 14.91 |
+| Endpoints · Rattle now | 34.48 | **21.69** | **13.44** |
+| Endpoints · Rust now | 41.77 | 28.16 | 16.59 |
+
+Full output covers 314 snapshots and 890,548,128 bytes. Endpoints retains
+all 12,234 changes and emits only the two boundary states. Startup, seeding
+and serialization are included in both modes. All timed executions wrote to
+the null device. The endpoint result cannot isolate the cost of matching.
+The new checked O3 binary had SHA-256
+`81f694165f7d49a9933639c11a28e46bac888c6dea9169f3d8ae96b08fedbaa9`.
+
+## Earlier experiments at b36e4f1
+
+The remaining charts use the previous serializer. They preserve the original
+comparison with the external Rust server and are not current performance figures.
+
+### Checked builds on the same design
 
 Each entry gives the first and repeat median in milliseconds. Each median
 covers 12 trials. Both series used the same data, CPU and rotation protocol.

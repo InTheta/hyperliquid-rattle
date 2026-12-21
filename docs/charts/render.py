@@ -139,3 +139,87 @@ if __name__ == "__main__":
         "ms",
         optimized=True,
     )
+
+
+def snapshot_chart():
+    """Compare all checked before/after runs. Follow-up used a different timer."""
+    labels = {
+        "prior_checked_o3": "Rattle O3 before",
+        "new_checked_o3": "Rattle O3 now",
+        "new_rust": "Rust now",
+    }
+    runs = []
+    for name in ("a", "b", "followup"):
+        with (ROOT.parent / "data" / f"snapshot-{name}.csv").open(newline="") as f:
+            data = list(csv.DictReader(f))
+        values = []
+        for key in labels:
+            rows = [
+                row for row in data if row["mode"] == "full" and row["variant"] == key
+            ]
+            if sorted(int(r["round"]) for r in rows) != list(
+                range(1, 16 if name == "followup" else 13)
+            ):
+                raise ValueError(f"Unexpected observations for {key} in {name}")
+            values.append(median(Decimal(r["ms"]) for r in rows))
+        runs.append(values)
+    svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" width="1040" height="480" role="img">',
+        "<title>Full snapshot replay time before and after buffer reuse</title>",
+        "<desc>In three comparisons Rattle took 59 to 63 percent less time. Rust compiled from the new algorithm was still fastest.</desc>",
+        '<rect width="1040" height="480" rx="16" fill="#0e1929"/>',
+        '<g font-family="DejaVu Sans,Arial,sans-serif" fill="#f1f6fc">',
+    ]
+
+    def text(x, y, s, size=17, color="#f1f6fc", weight=400, anchor="start"):
+        svg.append(
+            f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="{color}">{s}</text>'
+        )
+
+    text(33, 43, "Full snapshot replay   /   314 BTC states", 27, weight=700)
+    text(
+        33,
+        75,
+        "Median elapsed time in milliseconds   ·   Lower is better",
+        17,
+        "#b5c6da",
+    )
+    colors = ("#91a9c8", "#5ee1bc", "#ffbd80")
+    for i, label in enumerate(labels.values()):
+        x = 33 + 238 * i
+        svg.append(
+            f'<rect x="{x}" y="101" width="15" height="15" rx="3" fill="{colors[i]}"/>'
+        )
+        text(x + 24, 115, label, 17, colors[i])
+    for k in range(6):
+        x = 218 + k * 124
+        svg.append(f'<path stroke="#31445e" d="M{x} 143v274"/>')
+        text(x, 442, str(100 * k), 15, "#b5c6da", anchor="middle")
+    for i, values in enumerate(runs):
+        y = 156 + i * 92
+        text(33, y + 26, ["Series A", "Series B", "Follow-up"][i], 19, weight=700)
+        text(33, y + 49, "15 trials" if i == 2 else "12 trials", 15, "#91a9c8")
+        for j, v in enumerate(values):
+            if v <= 0 or v > 500:
+                raise ValueError("Revisit scale")
+            width = float(v) * 1.24
+            svg.append(
+                f'<rect x="218" y="{y + j * 24}" width="{width:.2f}" height="17" rx="3" fill="{colors[j]}"/>'
+            )
+            text(228 + width, y + 15 + j * 24, f"{v:.1f}", 16, colors[j], 700)
+        text(
+            1006,
+            y + 31,
+            f"{100 * (1 - values[1] / values[0]):.0f}% less",
+            20,
+            colors[1],
+            700,
+            "end",
+        )
+        text(1006, y + 54, "Rattle time", 15, "#b5c6da", anchor="end")
+    svg.extend(["</g>", "</svg>"])
+    (ROOT / "snapshot.svg").write_text("\n".join(svg) + "\n")
+
+
+if __name__ == "__main__":
+    snapshot_chart()

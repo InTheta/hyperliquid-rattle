@@ -82,4 +82,15 @@ assert (
     run(seed + [(3, 0, 1, 90, 0, 0), (1, 0, 1, 90, 7, 0), finish], True)[-7:][1:3]
     == expected[1:3]
 )
-print("5 positive and 13 rejection cases passed")
+# Reuse the same buffer across shrinking sides, an empty book and regrowth.
+# Compare the entire stream so stale tail bytes cannot go unnoticed.
+clear = [(3, s, oid, px, 0, 0) for _, s, oid, px, _, _ in seed[:-1]]
+regrow = [(1, 0, 10 + i, 95 - i, 1, 0) for i in range(6)]
+assert run(seed + clear + [finish] + regrow + [(4, 0, 12, 0, 0, 0)], True) == (
+    expected
+    + [(11, 0, 0, 0), (11, 1, 0, 0), (12, 0, 6, 6)]
+    + [(0, 10 + i, 95 - i, 1) for i in range(6)]
+    + [(0, 95 - i, 1, 1) for i in range(6)]
+    + [(12, 1, 0, 0)]
+)
+print("6 positive and 13 rejection cases passed")

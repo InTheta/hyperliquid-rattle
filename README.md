@@ -1,5 +1,7 @@
 # hyperliquid-rattle
 
+[![BTC replay of 12,234 changes. First and last snapshots only, Rattle 13.44 ms versus Rust 16.59 ms. All 314 snapshots, Rattle 125.44 ms versus Rust 104.01 ms.](docs/charts/btc-replay.png)](docs/BENCHMARKS.md#snapshot-serialization-experiment)
+
 Replay Hyperliquid order book changes with a checked Rattle executable. Inspect the order of individual bids and asks (L4), aggregate size and order count by price (L2), or step through a recording over a local WebSocket.
 
 **Offline research software · Apache-2.0 · x86-64 Linux.** The demo uses synthetic data and needs no wallet, API key or exchange connection. Hyperliquid and Anthropic are independent of this project.

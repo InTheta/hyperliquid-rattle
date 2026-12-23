@@ -1,8 +1,20 @@
 # hyperliquid-rattle
 
-[![BTC replay of 12,234 changes. First and last snapshots only, Rattle 13.44 ms versus Rust 16.59 ms. All 314 snapshots, Rattle 125.44 ms versus Rust 104.01 ms.](docs/charts/btc-replay.png)](docs/BENCHMARKS.md#snapshot-serialization-experiment)
+## Is Rattle faster than Rust?
 
-Replay Hyperliquid order book changes with a checked Rattle executable. Inspect the order of individual bids and asks (L4), aggregate size and order count by price (L2), or step through a recording over a local WebSocket.
+**Yes for replay with two snapshots. No for a snapshot after every block.** On the same 12,234 historical BTC book changes, Rattle took **19% less time** with minimal output. Rust took **17% less time** with full output.
+
+[![BTC replay of 12,234 changes. First and last snapshots only, Rattle 13.44 ms versus Rust 16.59 ms. All 314 snapshots, Rattle 125.44 ms versus Rust 104.01 ms.](docs/charts/btc-replay.png)](docs/BENCHMARKS.md#is-rattle-faster-than-rust)
+
+### Executive summary
+
+We wanted to know whether we could prove a rule in our Hyperliquid order book and still get Rust-like performance. We built the L4 order queue and L2 price aggregates in [Anthropic’s Rattle](https://github.com/anthropics/rattle), then compiled the same algorithm with optimized Rust after removing the annotations.
+
+- **Output changed the winner.** With just the opening and closing books, Rattle won 52 of 60 paired runs. With 314 snapshots, Rust won all 15. The latter produced 891 MB of output. Both programs wrote to the null device. These timings include startup and serialization and say little about live trading latency.
+- **Correctness was the reason to try it.** The checked build proves a fill equals the smaller of the maker and taker quantities. We deliberately broke that rule and the checker rejected it. The [proof covers this rule](VERIFICATION.md), while a separate historical replay checked agreement with our Rust reference across 141,337 BTC blocks.
+- **Our take.** We’d keep Rust for frequent snapshots and quick iteration. We’d try Rattle for a small critical function where a wrong answer is expensive and we can state exactly what the answer should be. For a real deployment, we’d first benchmark our actual checkpoint interval.
+
+[Compare builds, memory and executable sizes](#rust-vs-rattle) · [Inspect the measurements](docs/BENCHMARKS.md) · [Run the demo](#see-an-order-move-through-the-queue)
 
 **Offline research software · Apache-2.0 · x86-64 Linux.** The demo uses synthetic data and needs no wallet, API key or exchange connection. Hyperliquid and Anthropic are independent of this project.
 
@@ -77,24 +89,21 @@ Stop the server with Ctrl+C. The [replay guide](docs/REPLAY.md) shows how to ins
 
 [Try the failing proof](VERIFICATION.md#reproduce-the-rejected-fill-rule) or read [verification scope](VERIFICATION.md) for the negative control and remaining proof gaps.
 
-## Performance
+## Rust vs Rattle
 
-**Reusing one output buffer cut checked Rattle’s full snapshot time by 59–63%.**
-The matching rules and wire format stayed the same. Each pass through a price
-level now writes its orders and adds their sizes together. Only the populated
-part of the buffer goes to stdout.
+[![Median rebuild time was 11.48 seconds for Rattle and 0.32 seconds for Rust. Stripped binaries were 183 and 379 KiB respectively.](docs/charts/build-costs.png)](docs/BENCHMARKS.md#build-and-size-measurements)
 
-[![Median full snapshot times in three paired comparisons](docs/charts/snapshot.svg)](docs/BENCHMARKS.md)
+| Decision | Checked Rattle O3 | Optimized Rust |
+|---|---|---|
+| Save the first and last book | **13.44 ms** | 16.59 ms |
+| Save every book | 125.44 ms | **104.01 ms** |
+| Rebuild after a comment edit | 11.48 s with Bazel and proof checks | **0.32 s** with direct rustc |
+| Executable, as built → stripped | 205 → **183 KiB**, static PIE | 3,842 → 379 KiB, dynamically linked |
+| Peak process memory, full output | **9.375 MiB** | 10.875 MiB |
+| Check the fill rule | Build checks a proof. Maintaining it adds work. | The control has overflow checks. It relies on tests for the fill rule. |
+| Get started | [Compiler bootstrap](docs/BUILD.md) can take hours | The control only needs rustc once its source is generated |
 
-| If you care most about… | What the measurements support |
-|---|---|
-| Full snapshots after every block | Rust compiling the new algorithm had the lowest median in all three series. In the follow-up it took 104 ms versus 125 ms for checked Rattle O3. |
-| Processing changes with little output | Checked Rattle O3 had a lower median than same-design Rust in all three series. The effect of buffer reuse alone varied across runs. |
-| Memory | Reuse raised Rattle’s median peak RSS from 9 to 9.375 MiB. Same-design Rust used 10.875 MiB in these runs. |
-| A checked fill rule | The Rattle build verifies that the fill size equals the smaller available quantity. This contract makes no timing guarantee. |
-
-These are batch replays on a shared host. For live trading latency or capacity,
-the results are inconclusive. See [methods, timings and raw data](docs/BENCHMARKS.md).
+Timings are medians. Memory comes from the earlier A/B series. The build tools perform different work and the binaries link differently. [Methods and raw data](docs/BENCHMARKS.md#build-and-size-measurements) explain the limits.
 
 Run the [synthetic comparison](benchmarks/README.md) once you have built the project.
 

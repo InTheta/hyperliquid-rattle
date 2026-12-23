@@ -5,6 +5,39 @@ The historical comparison below uses private BTC recordings and an external Rust
 reference. You can regenerate its charts from the included measurements. Repeating
 the exact workload requires access to those original inputs.
 
+## Is Rattle faster than Rust?
+
+[![Rattle used 19% less time with two snapshots. Rust used 17% less time with 314.](charts/btc-replay.png)](data/snapshot-followup.csv)
+
+We replayed the same 12,234 BTC changes and varied how often we serialized the book. Each percentage uses the slower median as its denominator. The win counts compare the two builds within each numbered round of the [follow-up](data/snapshot-followup.csv).
+
+| Output | Checked Rattle O3 | Same-design Rust | Lower time |
+|---|---:|---:|---|
+| 2 snapshots, 5,674,176 bytes | 13.44 ms | 16.59 ms | Rattle in 52/60 rounds |
+| 314 snapshots, 890,548,128 bytes | 125.44 ms | 104.01 ms | Rust in 15/15 rounds |
+
+The same median winner appeared in all three series per mode. Individual runs varied. Rust won only 5 of 12 full-output rounds in series A despite having the lower median. Treat the percentages as descriptions of this follow-up on a shared machine. We did not measure an intermediate checkpoint interval, network latency, durable disk writes or the matching loop in isolation.
+
+## Build and size measurements
+
+[![Rust rebuilt faster. Rattle produced a smaller executable.](charts/build-costs.png)](data/builds.csv)
+
+| Metric | Rattle | Rust |
+|---|---:|---:|
+| Rebuild, median | 11.4828 s | 0.3173 s |
+| Original executable | 209,720 B | 3,934,384 B |
+| After GNU strip --strip-all | 187,368 B | 388,504 B |
+| Full-output median peak RSS, series A and B | 9.375 MiB | 10.875 MiB |
+
+We timed the two developer workflows on the same shared x86-64 Linux host with compilers installed, caches populated, one warm-up each and three timed rounds alternating build order. For each round we changed a trailing comment in the same source to trigger work. These are warm edit-to-binary times. A logic change can invalidate more cached proof work. The one-time [Rattle bootstrap](BUILD.md) is excluded.
+
+- **Rattle** ran `HL_O3=1 ./verify-rattle.sh` with an isolated Bazel package name and matching proof imports. This includes batch Bazel startup, cached dependencies, checking the theorem artifact and comparing the verdict to the executable. Some actions were cache hits.
+- **Rust** ran `compile_control` from [the benchmark harness](../benchmarks/run.py), including removing annotations, writing the source and invoking rustc 1.91.0 with optimization and overflow checks. There was no Cargo dependency build or corresponding proof step.
+
+Sizes refer to the original timing binaries. The Rust executable contained debug information and used dynamic linking. Rattle used static PIE. We stripped copies of both and checked their two-snapshot output byte for byte. Sizes exclude shared libraries, proof files and compiler installations. The [CSV](data/builds.csv) repeats these fixed byte counts alongside the three rebuild times. The separate memory figures come from [series A](data/snapshot-a.csv) and [series B](data/snapshot-b.csv).
+
+## What improved within Rattle?
+
 **Reusing one output buffer cut checked Rattle’s full snapshot time by 59–63%.**
 The matching rules and wire format stayed the same. Each pass through a price
 level now writes its orders and adds their sizes together. Only the populated
@@ -186,8 +219,7 @@ The checked executable used in these trials had SHA-256
 
 ## Regenerate the charts
 
-From the repository root, run the following with Python 3.12. No plotting
-dependencies are required.
+For the two comparison PNGs, run `python3 docs/charts/compare.py` with Pillow (tested with 10.2.0) and the Debian DejaVu Sans fonts installed. For the SVGs, run the following with Python 3.12 from the repository root. No plotting dependencies are required for those charts.
 
 ```sh
 python3 docs/charts/render.py

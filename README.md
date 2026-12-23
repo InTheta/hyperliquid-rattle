@@ -1,18 +1,20 @@
-# hyperliquid-rattle
+# Did Anthropic just build a faster Rust?
 
-## Is Rattle faster than Rust?
+We replayed 12,234 real BTC order book changes from Hyperliquid using the same algorithm in [Anthropic’s Rattle](https://github.com/anthropics/rattle) and Rust.
 
-**Yes for replay with two snapshots. No for a snapshot after every block.** On the same 12,234 historical BTC book changes, Rattle took **19% less time** with minimal output. Rust took **17% less time** with full output.
+**Rattle took 19% less time** when we saved just the first and last snapshots. It won 52 of 60 runs.
+
+Then we saved the book after every block. **Rust won all 15 runs** and took **17% less time**.
 
 [![BTC replay of 12,234 changes. First and last snapshots only, Rattle 13.44 ms versus Rust 16.59 ms. All 314 snapshots, Rattle 125.44 ms versus Rust 104.01 ms.](docs/charts/btc-replay.png)](docs/BENCHMARKS.md#is-rattle-faster-than-rust)
 
-### Executive summary
+What changed? Two snapshots totalled 5.7 MB. All 314 came to 891 MB. Even when we discarded the output, both programs still had to turn the book into bytes. These are median offline replay times, including startup and serialization.
 
-We wanted to know whether we could prove a rule in our Hyperliquid order book and still get Rust-like performance. We built the L4 order queue and L2 price aggregates in [Anthropic’s Rattle](https://github.com/anthropics/rattle), then compiled the same algorithm with optimized Rust after removing the annotations.
+## Why we tried Rattle
 
-- **Output changed the winner.** With just the opening and closing books, Rattle won 52 of 60 paired runs. With 314 snapshots, Rust won all 15. The latter produced 891 MB of output. Both programs wrote to the null device. These timings include startup and serialization and say little about live trading latency.
-- **Correctness was the reason to try it.** The checked build proves a fill equals the smaller of the maker and taker quantities. We deliberately broke that rule and the checker rejected it. The [proof covers this rule](VERIFICATION.md), while a separate historical replay checked agreement with our Rust reference across 141,337 BTC blocks.
-- **Our take.** We’d keep Rust for frequent snapshots and quick iteration. We’d try Rattle for a small critical function where a wrong answer is expensive and we can state exactly what the answer should be. For a real deployment, we’d first benchmark our actual checkpoint interval.
+We wanted to see if we could prove a trading rule and still get close to Rust’s speed. In `hyperliquid-rattle`, we [proved that a fill always uses the smaller of the maker and taker quantities](VERIFICATION.md). Then we deliberately broke the rule. The build failed.
+
+**Our take** — we’d keep Rust for frequent snapshots and quick rebuilds. We’d use Rattle for small, critical functions where a wrong answer is expensive and the rule is precise enough to prove.
 
 [Compare builds, memory and executable sizes](#rust-vs-rattle) · [Inspect the measurements](docs/BENCHMARKS.md) · [Run the demo](#see-an-order-move-through-the-queue)
 
